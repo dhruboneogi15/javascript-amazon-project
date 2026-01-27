@@ -3,14 +3,14 @@ class Cart {
     #localStorageKey;
 
     constructor(localStorageKey) {
-        this.#localStorageKey=localStorageKey;
+        this.#localStorageKey = localStorageKey;
         this.#loadFromStorage();
     }
 
     #loadFromStorage() {
-        this.cartItems = JSON.parse(localStorage.getItem(this.localStorageKey));
+        this.cartItems = JSON.parse(localStorage.getItem(this.#localStorageKey));
 
-        if(!this.cartItems) {
+        if (!this.cartItems) {
             this.cartItems = [{
                 productId: 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
                 quantity: 2,
@@ -23,49 +23,52 @@ class Cart {
         }
     }
 
-
-    saveToStorage(){
-        localStorage.setItem(this.#localStorageKey,JSON.stringify(this.cartItems));
+    saveToStorage() {
+        localStorage.setItem(this.#localStorageKey, JSON.stringify(this.cartItems));
     }
 
-    addToCart(productId){
+    addToCart(productId) {
         let matchingItem;
+
         this.cartItems.forEach((cartItem) => {
-            if(productId === cartItem.productId) {
-                matchingItem=cartItem;
+            if (productId === cartItem.productId) {
+                matchingItem = cartItem;
             }
         });
 
-        if(matchingItem){
-            matchingItem.quantity+=1;
-        }else {
+        if (matchingItem) {
+            matchingItem.quantity += 1;
+        } else {
             this.cartItems.push({
                 productId: productId,
                 quantity: 1,
                 deliveryOptionId: '1'
             });
         }
+
         this.saveToStorage();
     }
 
     removeFromCart(productId) {
-        const newCart =[];
+        const newCart = [];
 
         this.cartItems.forEach((cartItem) => {
-            if(cartItem.productId !== productId) {
+            if (cartItem.productId !== productId) {
                 newCart.push(cartItem);
             }
         });
 
         this.cartItems = newCart;
+
         this.saveToStorage();
     }
 
     updateDeliveryOption(productId, deliveryOptionId) {
         let matchingItem;
+
         this.cartItems.forEach((cartItem) => {
-            if(productId === cartItem.productId) {
-                matchingItem=cartItem;
+            if (productId === cartItem.productId) {
+                matchingItem = cartItem;
             }
         });
 
@@ -80,3 +83,4 @@ const businessCart = new Cart('cart-business');
 
 console.log(cart);
 console.log(businessCart);
+console.log(businessCart instanceof Cart);
