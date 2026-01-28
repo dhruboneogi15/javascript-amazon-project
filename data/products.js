@@ -8,6 +8,7 @@ export function getProduct(productId) {
       matchingProduct = product;
     }
   });
+
   return matchingProduct;
 }
 
@@ -22,8 +23,8 @@ class Product {
     this.id = productDetails.id;
     this.image = productDetails.image;
     this.name = productDetails.name;
-    this.priceCents = productDetails.priceCents;
     this.rating = productDetails.rating;
+    this.priceCents = productDetails.priceCents;
   }
 
   getStarsUrl() {
@@ -31,11 +32,11 @@ class Product {
   }
 
   getPrice() {
-      return `$${formatCurrency(this.priceCents)}`;
+    return `$${formatCurrency(this.priceCents)}`;
   }
 
   extraInfoHTML() {
-    return ``;
+    return '';
   }
 }
 
@@ -48,6 +49,7 @@ class Clothing extends Product {
   }
 
   extraInfoHTML() {
+    // super.extraInfoHTML();
     return `
       <a href="${this.sizeChartLink}" target="_blank">
         Size chart
@@ -56,7 +58,90 @@ class Clothing extends Product {
   }
 }
 
+/*
+const date = new Date();
+console.log(date);
+console.log(date.toLocaleTimeString());
+*/
 
+/*
+console.log(this);
+
+const object2 = {
+  a: 2,
+  b: this.a
+};
+*/
+
+/*
+function logThis() {
+  console.log(this);
+}
+logThis();
+logThis.call('hello');
+
+this
+const object3 = {
+  method: () => {
+    console.log(this);
+  }
+};
+object3.method();
+*/
+
+export let products = [];
+
+export function loadProductsFetch() {
+  const promise = fetch(
+      'https://supersimplebackend.dev/products'
+  ).then((response) => {
+    return response.json();
+  }).then((productsData) => {
+    products = productsData.map((productDetails) => {
+      if (productDetails.type === 'clothing') {
+        return new Clothing(productDetails);
+      }
+      return new Product(productDetails);
+    });
+
+    console.log('load products');
+  }).catch((error) => {
+    console.log('Unexpected error. Please try again later.');
+  });
+
+  return promise;
+}
+/*
+loadProductsFetch().then(() => {
+  console.log('next step');
+});
+*/
+
+export function loadProducts(fun) {
+  const xhr = new XMLHttpRequest();
+
+  xhr.addEventListener('load', () => {
+    products = JSON.parse(xhr.response).map((productDetails) => {
+      if (productDetails.type === 'clothing') {
+        return new Clothing(productDetails);
+      }
+      return new Product(productDetails);
+    });
+
+    console.log('load products');
+
+    fun();
+  });
+
+  xhr.addEventListener('error', (error) => {
+    console.log('Unexpected error. Please try again later.');
+  });
+
+  xhr.open('GET', 'https://supersimplebackend.dev/products');
+  xhr.send();
+}
+
+/*
 export const products = [
   {
     id: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
@@ -716,9 +801,10 @@ export const products = [
       "mens"
     ]
   }
-]
-    .map((productDetails) => {
-      if(productDetails.type === 'clothing')
-        return new Clothing(productDetails);
-      return new Product(productDetails);
-    });
+].map((productDetails) => {
+  if (productDetails.type === 'clothing') {
+    return new Clothing(productDetails);
+  }
+  return new Product(productDetails);
+});
+*/
